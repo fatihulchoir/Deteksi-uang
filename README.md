@@ -1,22 +1,22 @@
-# Deteksi Uang untuk Tunanetra: web
+# Rupiah Banknote Detection for the Visually Impaired
 
-Web statis: deteksi uang kertas rupiah lewat kamera HP dengan suara bahasa Indonesia.
-Model MobileNetV2 berjalan langsung di browser (TensorFlow.js), tanpa server.
+A web app that helps visually impaired people identify Indonesian rupiah banknotes. Point the phone camera at a banknote and the app announces its denomination out loud in Indonesian.
 
-## Isi folder
-```
-index.html, style.css, app.js, announcer.js   ← kode web
-model/                                         ← isi dari hasil konversi (model.json + *.bin)
-```
+## Features
+- Live banknote detection from the phone camera, with a front/back camera switch
+- Spoken denomination in Indonesian, with voice guidance
+- Recognizes 7 banknote denominations, from Rp1,000 to Rp100,000
+- Can also recognize banknotes from uploaded photos
+- The model runs entirely in the browser, no server needed
 
-## Menjalankan
-- Di komputer: `python -m http.server 8000` di folder ini, lalu buka http://localhost:8000
-- Online: seret folder ini ke https://app.netlify.com/drop, atau push ke GitHub lalu import di Vercel.
-  Harus HTTPS agar kamera HP bisa dibuka.
+## Tech Stack
+HTML, CSS, JavaScript, TensorFlow.js, Web Speech API, TensorFlow / Keras (MobileNetV2), Google Colab
 
-## Tes logika suara
-`node --test announcer.test.mjs`
+## How to Run
+1. Download or clone this repository
+2. Start a local server in the project folder: `python -m http.server 8000`
+3. Open http://localhost:8000 in your browser, tap **Mulai** (Start), and allow camera access
 
-## Kredit
-Dibuat oleh Fatihul Choir.
-Dataset pelatihan: Roboflow Universe (CC BY 4.0) dan repo weniariska/rupiah-currency-image-recognition-system.
+
+## Credits
+Designed & developed by Fatihul Choir. Training data from [Roboflow Universe](https://universe.roboflow.com) (CC BY 4.0)
