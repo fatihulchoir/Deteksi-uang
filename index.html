@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deteksi Uang untuk Tunanetra</title>
+<meta name="description" content="Deteksi uang kertas rupiah lewat kamera dengan suara, untuk pengguna tunanetra.">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Deteksi Uang untuk Tunanetra</h1>
+    <p>Arahkan uang kertas ke kamera. Nominalnya akan disebutkan dengan suara.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-live" aria-controls="panel-live" aria-selected="true">Deteksi Live</button>
+    <button role="tab" id="tab-upload" aria-controls="panel-upload" aria-selected="false">Upload Foto</button>
+    <button role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false">Tentang Model</button>
+  </div>
+
+  <section id="panel-live" role="tabpanel" aria-labelledby="tab-live">
+    <button id="start" class="big">Mulai</button>
+    <button id="switch-cam" class="small switch" hidden>Ganti ke kamera depan</button>
+    <div id="live-result" class="hasil idle" role="status" aria-live="assertive">
+      <div class="nominal">Belum ada uang</div>
+      <div class="sub">Tekan Mulai, lalu arahkan uang ke kamera</div>
+    </div>
+    <div class="camera">
+      <video id="video" playsinline muted></video>
+      <div class="guide" aria-hidden="true"></div>
+    </div>
+    <details class="settings">
+      <summary>Pengaturan suara</summary>
+      <p id="voice-status">Memeriksa suara bahasa Indonesia…</p>
+      <button id="test-voice" class="small">Tes suara</button>
+    </details>
+  </section>
+
+  <section id="panel-upload" role="tabpanel" aria-labelledby="tab-upload" hidden>
+    <label class="upload">
+      <span>Pilih atau ambil foto uang</span>
+      <input id="file" type="file" accept="image/*" capture="environment">
+    </label>
+    <div id="upload-result" class="hasil idle" role="status" aria-live="assertive">
+      <div class="nominal">Belum ada foto</div>
+      <div class="sub">Pilih foto untuk dikenali</div>
+    </div>
+    <img id="preview" alt="Foto yang dipilih" hidden>
+  </section>
+
+  <section id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+    <p>Web ini dibuat untuk membantu teman tunanetra, yang tidak bisa melihat, mengenali nominal uang kertas rupiah secara mandiri. Cukup arahkan uang ke kamera HP, lalu nominalnya disebutkan dengan suara.</p>
+    <p>Sistem ini membandingkan dua pendekatan:</p>
+    <ul>
+      <li><b>LBP + Naive Bayes</b></li>
+      <li><b>MobileNetV2</b></li>
+    </ul>
+    <p>Nominal baru diucapkan bila model yakin ≥ 85% selama 3 frame berturut-turut, agar tidak salah sebut.</p>
+    <p class="credit">Designed &amp; developed by Fatihul Choir</p>
+  </section>
+</main>
+</body>
+</html>
