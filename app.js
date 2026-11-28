@@ -1,4 +1,5 @@
 import { Announcer, BG, CLASSES, HINT_TEXT, SPEECH, START_TEXT } from "./announcer.js";
+import { centerBoxes, guideBox, pickBest } from "./vision.js";
 
 const tf = window.tf;
 const $ = (id) => document.getElementById(id);
@@ -16,14 +17,26 @@ function loadModel() {
   return modelPromise;
 }
 
-function predict(model, source) {
-  const p = tf.tidy(() => {
-    const x = tf.image.resizeBilinear(tf.browser.fromPixels(source), [SIZE, SIZE]).toFloat().expandDims(0);
-    return model.predict(x).dataSync();
+const DEBUG = location.hash === "#debug";
+
+function predict(model, source, boxes) {
+  const probs = tf.tidy(() => {
+    const img = tf.browser.fromPixels(source).toFloat().expandDims(0);
+    const crops = tf.image.cropAndResize(img, boxes, new Array(boxes.length).fill(0), [SIZE, SIZE]);
+    return model.predict(crops).arraySync();
   });
-  let i = 0;
-  for (let k = 1; k < p.length; k++) if (p[k] > p[i]) i = k;
-  return [CLASSES[i], p[i]];
+  const results = probs.map((p) => {
+    const order = p.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+    return { label: CLASSES[order[0][1]], conf: order[0][0], top: order.slice(0, 3).map(([v, i]) => `${CLASSES[i]} ${Math.round(v * 100)}%`) };
+  });
+  const best = pickBest(results, BG);
+  if (DEBUG) console.log(results.map((r) => r.top.join(", ")).join(" | "));
+  return best;
+}
+
+function liveBoxes() {
+  const w = video.clientWidth, h = video.clientHeight;
+  return [guideBox(w, h, video.videoWidth, video.videoHeight), guideBox(w, h, video.videoWidth, video.videoHeight, 0.08)];
 }
 
 let idVoice = null;
@@ -135,8 +148,9 @@ function step(model) {
   if (busy || video.readyState < 2) return;
   busy = true;
   try {
-    const [label, conf] = predict(model, video);
-    show(liveResult, label, conf, "Belum ada uang", "Arahkan uang ke kamera");
+    const best = predict(model, video, liveBoxes());
+    const { label, conf } = best;
+    show(liveResult, label, conf, "Belum ada uang", DEBUG ? best.top.join(" · ") : "Arahkan uang ke kamera");
     const said = announcer.update(label, conf, performance.now() / 1000);
     if (said) speak(said, true);
   } finally {
@@ -167,8 +181,9 @@ $("file").onchange = async (e) => {
   preview.hidden = false;
   show(uploadResult, null, 0, "Mengenali…", "Tunggu sebentar");
   await preview.decode();
-  const [label, conf] = predict(await loadModel(), preview);
-  show(uploadResult, label, conf, "Tidak yakin", "Uang tidak terlihat jelas. Coba foto lain.");
+  const best = predict(await loadModel(), preview, centerBoxes([1, 0.85, 0.7, 0.55]));
+  const { label, conf } = best;
+  show(uploadResult, label, conf, "Tidak yakin", DEBUG ? best.top.join(" · ") : "Uang tidak terlihat jelas. Coba foto lain.");
   speak(label !== BG && conf >= 0.85 ? SPEECH[label] : "Tidak yakin. Coba foto lain.");
 };
 
